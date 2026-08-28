@@ -18,7 +18,7 @@ def fuse_decision(
     if similarity >= 0.6:
         reasons.append("match_ok")
 
-    if blink or head_turn:
+    if blink and head_turn:
         reasons.append("liveness_ok")
 
     # Hard fails
@@ -26,7 +26,7 @@ def fuse_decision(
         return "FAIL", [r for r in reasons if r != "mrz_valid"] + ["mrz_invalid"]
     if similarity < 0.5:
         return "FAIL", [r for r in reasons if r != "match_ok"] + ["match_low"]
-    if (not blink) and (not head_turn):
+    if (not blink) or (not head_turn):
         return "FAIL", [r for r in reasons if r != "liveness_ok"] + ["no_liveness"]
 
     # Review conditions

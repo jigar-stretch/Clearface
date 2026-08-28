@@ -11,7 +11,7 @@ from .utils.face import crop_passport_face, embedding_facenet, cosine
 from .utils.liveness import extract_frames_from_video_bytes, liveness_from_frames
 from .utils.heuristics import exif_present, risk_level
 from .utils.logging_utils import get_logger
-from config import FACE_MATCH_THRESHOLD, MIN_SHARPNESS_PASSPORT, LIVENESS_MIN_YAW_DELTA_DEG, LIVENESS_REQUIRE_BLINK, AI_FORGERY_THRESHOLDS
+from ..config import FACE_MATCH_THRESHOLD, LIVENESS_MIN_YAW_DELTA_DEG, AI_FORGERY_THRESHOLDS
 from .fusion import fuse_decision
 
 logger = get_logger()
@@ -107,7 +107,8 @@ def run_verification(
     }
 
     # 6) AI-forgery heuristics
-    exif = exif_present(rect_path)
+    # EXIF is lost after OpenCV writes the rectified image; inspect the upload.
+    exif = exif_present(passport_image_pil)
     sharp = float(rect.get("sharpness", 0.0))
     edge_d = float(rect.get("edge_density", 0.0))
     risk = risk_level(exif, sharp, edge_d, AI_FORGERY_THRESHOLDS)

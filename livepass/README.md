@@ -1,6 +1,6 @@
-# LivePass - Minimal Identity Verification Service
+# LivePass - Identity Verification Prototype
 
-LivePass provides a small identity verification pipeline with passport rectification + OCR + MRZ validation, face match, liveness (blink + head yaw), and simple AI-forgery heuristics. Designed to run on CPU.
+LivePass is an experimental identity-verification pipeline with passport rectification, OCR/MRZ checks, face comparison, motion heuristics, and image-quality signals. It is a prototype, not a production identity-proofing or anti-spoofing system.
 
 ## Setup
 
@@ -8,7 +8,7 @@ LivePass provides a small identity verification pipeline with passport rectifica
 python -m venv venv
 source venv/bin/activate
 pip install -r requirements.txt
-uvicorn app:app --reload
+uvicorn livepass.app:app --reload
 ```
 
 ## Usage
@@ -16,7 +16,7 @@ uvicorn app:app --reload
 Run the API:
 
 ```bash
-uvicorn app:app --reload
+uvicorn livepass.app:app --reload
 ```
 
 Health check:
@@ -28,17 +28,17 @@ curl http://127.0.0.1:8000/health
 Verification (example via script):
 
 ```bash
-python scripts/demo_verify.py
+python -m livepass.scripts.demo_verify /path/to/passport.jpg /path/to/selfie.mp4
 ```
 
 Artifacts are saved under `outputs/{session_id}/`.
 
 ## Notes
-- Models auto-download for `facenet-pytorch` (MTCNN + InceptionResnetV1).
-- EasyOCR can be heavy; optionally switch to PaddleOCR by setting env `LP_USE_PADDLE=1`.
-- CPU-only; runs ~15s on sample inputs.
+- Heavy ML integrations are optional in the current prototype. Without them, lightweight fallbacks are used and results must not be treated as identity proof.
+- Uploaded identity images and derived face crops are stored under `outputs/`; define retention and encryption controls before any real-user deployment.
 
 ## Known limitations
 - Heuristics are simple and may be bypassed.
 - Liveness is basic (blink + yaw only).
 - OCR ROIs are generic; tune per document type for production.
+- There is no authentication, rate limiting, encrypted object storage, retention job, audit trail, or vendor/model validation.

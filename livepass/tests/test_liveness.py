@@ -1,6 +1,6 @@
 import numpy as np
 import cv2
-from livepass_core.utils.liveness import liveness_from_frames
+from livepass.livepass_core.utils.liveness import liveness_from_frames
 
 
 def test_liveness_basic_blink_and_turn():

@@ -1,4 +1,4 @@
-from typing import Optional, Dict
+from typing import Optional, Dict, Any
 import re
 
 try:
@@ -19,7 +19,7 @@ def compute_check_digit(field: str) -> str:
     return str(total % 10)
 
 
-def read_mrz_with_passporteye(image_bgr) -> Optional[Dict[str, str]]:
+def read_mrz_with_passporteye(image_bgr) -> Optional[Dict[str, Any]]:
     if read_mrz is None:
         return None
     try:
@@ -36,18 +36,32 @@ def read_mrz_with_passporteye(image_bgr) -> Optional[Dict[str, str]]:
             "passport_no": (mrz.get("number") or "").replace(" ", ""),
             "mrz1": mrz.get("mrz1") or "",
             "mrz2": mrz.get("mrz2") or "",
+            "valid_number": mrz.get("valid_number"),
+            "valid_date_of_birth": mrz.get("valid_date_of_birth"),
+            "valid_expiration_date": mrz.get("valid_expiration_date"),
         }
         return fields
     except Exception:
         return None
 
 
-def validate_mrz(fields: Dict[str, str]) -> bool:
+def validate_mrz(fields: Dict[str, Any]) -> bool:
     # Validate check digits according to MRZ TD3 (passport) if strings present
     try:
         number = re.sub(r"[^A-Z0-9<]", "", fields.get("passport_no", ""))
         dob = re.sub(r"[^0-9<]", "", fields.get("dob", ""))
         expiry = re.sub(r"[^0-9<]", "", fields.get("expiry", ""))
+
+        if not (6 <= len(number) <= 9 and len(dob) == 6 and len(expiry) == 6):
+            return False
+
+        parser_flags = [
+            fields.get("valid_number"),
+            fields.get("valid_date_of_birth"),
+            fields.get("valid_expiration_date"),
+        ]
+        if any(flag is False for flag in parser_flags):
+            return False
 
         number_cd = fields.get("number_check") or compute_check_digit(number)
         dob_cd = fields.get("dob_check") or compute_check_digit(dob)
@@ -67,6 +81,8 @@ def validate_mrz(fields: Dict[str, str]) -> bool:
                 ok_dob = (mrz2[19].isdigit() and mrz2[19] == dob_cd)
             if len(mrz2) >= 28:
                 ok_expiry = (mrz2[27].isdigit() and mrz2[27] == expiry_cd)
-        return bool(ok_number and ok_dob and ok_expiry)
+        # Never accept values merely because we computed their expected digits.
+        has_evidence = bool(mrz2) or all(flag is True for flag in parser_flags)
+        return bool(has_evidence and ok_number and ok_dob and ok_expiry)
     except Exception:
         return False

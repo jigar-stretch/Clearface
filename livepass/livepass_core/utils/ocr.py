@@ -20,13 +20,12 @@ def extract_visual_fields(image_bgr: np.ndarray) -> Dict[str, str]:
         results = reader.readtext(image_bgr)
         texts = " ".join([t[1] for t in results])
         # Naive regex for YYMMDD dates
-        m_dob = re.search(r"\b(\d{2}[01]\d[0-3]\d)\b", texts)
-        m_exp = re.search(r"\b(\d{2}[01]\d[0-3]\d)\b", texts)
+        dates = re.findall(r"\b(\d{2}[01]\d[0-3]\d)\b", texts)
         m_pass = re.search(r"\b([A-Z0-9]{6,9})\b", texts)
-        if m_dob:
-            fields["dob"] = m_dob.group(1)
-        if m_exp:
-            fields["expiry"] = m_exp.group(1)
+        if dates:
+            fields["dob"] = dates[0]
+        if len(dates) > 1:
+            fields["expiry"] = dates[1]
         if m_pass:
             fields["passport_no"] = m_pass.group(1)
         # Name heuristic: words in all-caps separated by spaces

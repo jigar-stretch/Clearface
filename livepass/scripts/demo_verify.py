@@ -1,12 +1,17 @@
 import requests
 import os
+import argparse
 
 API_URL = os.environ.get("LP_API_URL", "http://127.0.0.1:8000")
 
 
 def main():
-    passport_path = "data_samples/passport_sample.jpg"
-    selfie_path = "data_samples/selfie_sample.mp4"
+    parser = argparse.ArgumentParser()
+    parser.add_argument("passport_path")
+    parser.add_argument("selfie_path")
+    args = parser.parse_args()
+    passport_path = args.passport_path
+    selfie_path = args.selfie_path
     with open(passport_path, "rb") as f1, open(selfie_path, "rb") as f2:
         files = {
             "passport_image": (os.path.basename(passport_path), f1, "image/jpeg"),

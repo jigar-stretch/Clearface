@@ -1,6 +1,6 @@
 import numpy as np
 import cv2
-from livepass_core.utils.heuristics import sharpness_score, edge_density, risk_level
+from livepass.livepass_core.utils.heuristics import sharpness_score, edge_density, risk_level
 
 
 def test_blur_reduces_sharpness_and_increases_risk():

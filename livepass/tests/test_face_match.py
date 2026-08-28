@@ -1,6 +1,6 @@
 import numpy as np
 import cv2
-from livepass_core.utils.face import embedding_facenet, cosine
+from livepass.livepass_core.utils.face import embedding_facenet, cosine
 
 
 def test_same_crop_similarity_higher_than_different():
