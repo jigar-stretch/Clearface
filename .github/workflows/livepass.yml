@@ -1,0 +1,25 @@
+name: LivePass
+
+on:
+  pull_request:
+    paths:
+      - "livepass/**"
+      - ".github/workflows/livepass.yml"
+  push:
+    paths:
+      - "livepass/**"
+      - ".github/workflows/livepass.yml"
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: livepass/requirements.txt
+      - run: pip install -r livepass/requirements.txt
+      - run: pytest -q livepass/tests
+
